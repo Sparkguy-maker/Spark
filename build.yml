@@ -1,0 +1,31 @@
+name: Build Spark
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: pip install pyinstaller vosk sounddevice numpy imageio-ffmpeg
+      - name: Build
+        run: pyinstaller --noconfirm --onefile --windowed --name Spark --collect-all vosk --collect-all sounddevice --collect-all imageio_ffmpeg --exclude-module yt_dlp spark.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Spark-Windows
+          path: dist/Spark.exe
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/Spark.exe
